@@ -97,6 +97,11 @@ class SchoolViewModel : ViewModel() {
 
     private fun loadData() {
         viewModelScope.launch {
+            repository.getSchoolProfileFlow()
+                .catch { e -> Log.e("ViewModel", "School profile load error", e) }
+                .collect { _currentSchool.value = it }
+        }
+        viewModelScope.launch {
             repository.getStudents()
                 .catch { e ->
                     _authState.value = AuthState.Error("Data access error: ${e.message}")

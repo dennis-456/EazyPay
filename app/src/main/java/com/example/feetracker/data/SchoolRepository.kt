@@ -27,8 +27,21 @@ class SchoolRepository {
         }
     }
 
-    suspend fun updateSchoolProfile(school: School) {
-        schoolsCollection.document(getCurrentSchoolId()).set(school).await()
+    fun getSchoolProfileFlow(): Flow<School?> = callbackFlow {
+        val schoolId = getCurrentSchoolId()
+        if (schoolId.isEmpty()) {
+            trySend(null)
+            return@callbackFlow
+        }
+        val listener = schoolsCollection.document(schoolId)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
+                trySend(snapshot?.toObject(School::class.java))
+            }
+        awaitClose { listener.remove() }
     }
 
     suspend fun getAllSchools(): List<School> {
