@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "710768760660",
+    "project_id": "paymenttracker-c9237",
+    "storage_bucket": "paymenttracker-c9237.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:710768760660:android:44d6359871d03b22c51ac1",
+        "android_client_info": {
+          "package_name": "com.example.feetracker"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_HdSFT-rTXmXvaYeaNVI--LMapPYLE-A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
