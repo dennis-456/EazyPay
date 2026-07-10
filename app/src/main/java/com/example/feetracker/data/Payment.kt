@@ -4,6 +4,8 @@ data class Payment(
     val id: String = "",
     val schoolId: String = "",
     val studentId: String = "",
+    val studentName: String = "",
+    val paymentType: String = "Fee Payment",
     val amountPaid: Double = 0.0,
     val paymentDate: String = "",
     val receiptNumber: String = "",

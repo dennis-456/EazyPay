@@ -102,6 +102,10 @@ class SchoolViewModel : ViewModel() {
                     _authState.value = AuthState.Error("Data access error: ${e.message}")
                 }
                 .collect {
+                    if (it.isEmpty() && auth.currentUser != null) {
+                        // Optional: Seed initial sample data for new users to see entries
+                        seedSampleData()
+                    }
                     _students.value = it
                 }
         }
@@ -111,6 +115,17 @@ class SchoolViewModel : ViewModel() {
                 .collect {
                     _allPayments.value = it
                 }
+        }
+    }
+
+    private fun seedSampleData() {
+        viewModelScope.launch {
+            val samples = listOf(
+                Student(name = "Dennis Kim", admissionNumber = "ADM001", course = "Software Engineering", totalFees = 50000.0, balance = 15000.0),
+                Student(name = "Jane Smith", admissionNumber = "ADM002", course = "Business Admin", totalFees = 45000.0, balance = 0.0),
+                Student(name = "John Doe", admissionNumber = "ADM003", course = "Marketing", totalFees = 40000.0, balance = 10000.0)
+            )
+            samples.forEach { repository.addStudent(it) }
         }
     }
 
@@ -256,9 +271,11 @@ class SchoolViewModel : ViewModel() {
         val schoolId = currentUser?.uid ?: ""
         
         viewModelScope.launch {
+            val student = _students.value.find { it.id == studentId }
             val payment = Payment(
                 schoolId = schoolId,
                 studentId = studentId,
+                studentName = student?.name ?: "Unknown",
                 amountPaid = amount,
                 paymentDate = date,
                 receiptNumber = receiptNumber

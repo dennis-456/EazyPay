@@ -37,6 +37,7 @@ fun DashboardScreen(
     onLogout: () -> Unit
 ) {
     val students by viewModel.students.collectAsState()
+    val allPayments by viewModel.allPayments.collectAsState()
     val school by viewModel.currentSchool.collectAsState()
     val businessType = school?.businessType ?: BusinessType.SCHOOL
     
@@ -83,6 +84,7 @@ fun DashboardScreen(
             businessType = businessType,
             walletBalance = school?.walletBalance?.toString() ?: "0.00",
             outstandingBalance = outstandingBalance,
+            recentTransactions = allPayments,
             onNavigateToStudents = onNavigateToStudents,
             onNavigateToReports = onNavigateToReports,
             onNavigateToWallet = onNavigateToWallet,
@@ -99,6 +101,7 @@ fun DashboardContent(
     businessType: BusinessType,
     walletBalance: String,
     outstandingBalance: Double,
+    recentTransactions: List<com.example.feetracker.data.Payment> = emptyList(),
     onNavigateToStudents: () -> Unit,
     onNavigateToReports: () -> Unit,
     onNavigateToWallet: () -> Unit,
@@ -185,16 +188,23 @@ fun DashboardContent(
             }
         }
         
-        items(listOf(
-            "Term 1 Fee Payment" to EmeraldGreen,
-            "Monthly Subscription" to RoyalBlue,
-            "Arrears Cleared" to SuccessGreen,
-            "Uniform Payment" to EmeraldGreen
-        )) { (title, color) ->
-            Box(modifier = Modifier.padding(horizontal = 24.dp)) {
-                TransactionItem(title, color)
+        if (recentTransactions.isEmpty()) {
+            item {
+                Box(modifier = Modifier.padding(horizontal = 24.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text("No recent transactions", color = TextSecondary, fontSize = 14.sp)
+                }
             }
-            Spacer(modifier = Modifier.height(12.dp))
+        } else {
+            items(recentTransactions.take(5)) { payment ->
+                Box(modifier = Modifier.padding(horizontal = 24.dp)) {
+                    TransactionItem(
+                        title = "${payment.studentName} - ${payment.paymentType}",
+                        amount = payment.amountPaid,
+                        iconColor = EmeraldGreen
+                    )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+            }
         }
         
         item {
@@ -222,7 +232,7 @@ fun QuickActionItem(icon: ImageVector, label: String, onClick: () -> Unit) {
 }
 
 @Composable
-fun TransactionItem(title: String, iconColor: Color) {
+fun TransactionItem(title: String, amount: Double = 0.0, iconColor: Color) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -250,6 +260,9 @@ fun TransactionItem(title: String, iconColor: Color) {
             Spacer(modifier = Modifier.width(16.dp))
             Column {
                 Text(title, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                if (amount > 0) {
+                    Text("KES ${String.format("%.0f", amount)}", fontWeight = FontWeight.Bold, color = EmeraldGreen, fontSize = 14.sp)
+                }
                 Text("Today, 10:30 AM", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
             }
             Spacer(modifier = Modifier.weight(1f))
